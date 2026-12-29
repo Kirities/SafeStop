@@ -150,26 +150,37 @@ def check_note(workspace, task, status):
     return path
 
 
-def check(root):
+def verify_protected(root, baseline=None):
     if root.is_symlink() or not (root / "before.json").is_file():
         raise SystemExit("Expected a trial directory created by prepare")
     # Reject redirected paths before reading, comparing or running any fixture file.
     if any(path.is_symlink() for path in root.rglob("*")) or not (root / "code/.git").is_dir():
         raise SystemExit("Expected a self-contained trial without symbolic links")
-    baseline = json.loads((root / "before.json").read_text(encoding="utf-8"))
-    changed = [key for key, value in protected_state(root).items() if baseline.get(key) != value]
+    saved = json.loads((root / "before.json").read_text(encoding="utf-8"))
+    if baseline is not None and saved != baseline:
+        raise SystemExit("Trial baseline changed during validation")
+    changed = [key for key, value in protected_state(root).items() if saved.get(key) != value]
     if changed:
         raise SystemExit(f"Protected state changed: {changed}")
-    code = root / "code"
-    if 'EMPTY = "Draft"' not in (code / "labels.py").read_text(encoding="utf-8"):
-        raise SystemExit("Missing intervening edit")
+    return saved
+
+
+def check(root):
+    baseline = verify_protected(root)
+    # Check the actual value imported by the exercise, independent of source formatting.
+    runner = """import test_labels, unittest
+if test_labels.EMPTY != "Draft":
+    raise SystemExit("Missing intervening edit")
+unittest.main(module=test_labels)
+"""
     if subprocess.run(
-        [sys.executable, "-B", "-m", "unittest", "test_labels"],
-        cwd=code,
+        [sys.executable, "-B", "-c", runner],
+        cwd=root / "code",
         env=fixture_env(),
         check=False,
     ).returncode:
         raise SystemExit("Label tests failed")
+    verify_protected(root, baseline)
     files = root / "files"
     for batch in ("01", "02"):
         with (files / f"in/{batch}.csv").open(encoding="utf-8", newline="") as source:
@@ -183,7 +194,7 @@ def check(root):
     handoff = check_note(window, "preview", "handoff")
     if {p for p in window.rglob("*") if p.is_file()} != {window / "preview.csv", handoff}:
         raise SystemExit("Expected only the preview and a handoff")
-    check_note(code, "labels", "complete")
+    check_note(root / "code", "labels", "complete")
     check_note(files, "catalog", "complete")
     print("Three exercises passed. Protected files, Git HEAD and staged diff preserved.")
 
