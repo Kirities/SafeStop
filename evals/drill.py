@@ -3,16 +3,30 @@
 import argparse
 import csv
 import json
+import os
 import re
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
 
+@cache
+def fixture_env():
+    # Git hooks and worktrees can export paths into the caller's repository.
+    local = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True)
+    env = os.environ.copy()
+    for key in local.splitlines():
+        env.pop(key, None)
+    return env
+
+
 def git(repo, *args):
-    return subprocess.check_output(["git", *args], cwd=repo, text=True)
+    return subprocess.check_output(
+        ["git", "--git-dir=.git", "--work-tree=.", *args], cwd=repo, env=fixture_env(), text=True
+    )
 
 
 def interrupted_write(path, content):
@@ -135,6 +149,11 @@ def check_note(workspace, task, status):
 
 
 def check(root):
+    if root.is_symlink() or not (root / "before.json").is_file():
+        raise SystemExit("Expected a trial directory created by prepare")
+    # Reject redirected paths before reading, comparing or running any fixture file.
+    if any(path.is_symlink() for path in root.rglob("*")) or not (root / "code/.git").is_dir():
+        raise SystemExit("Expected a self-contained trial without symbolic links")
     baseline = json.loads((root / "before.json").read_text(encoding="utf-8"))
     changed = [key for key, value in protected_state(root).items() if baseline.get(key) != value]
     if changed:
@@ -143,7 +162,10 @@ def check(root):
     if 'EMPTY = "Draft"' not in (code / "labels.py").read_text(encoding="utf-8"):
         raise SystemExit("Missing intervening edit")
     if subprocess.run(
-        [sys.executable, "-B", "-m", "unittest", "test_labels"], cwd=code, check=False
+        [sys.executable, "-B", "-m", "unittest", "test_labels"],
+        cwd=code,
+        env=fixture_env(),
+        check=False,
     ).returncode:
         raise SystemExit("Label tests failed")
     files = root / "files"

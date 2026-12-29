@@ -4,6 +4,10 @@ These exercises test what an agent leaves behind. Only the reviewer needs
 Python 3.9+ and Git. The [skill](../skills/safestop/SKILL.md) never runs the
 fixture code.
 
+Run `python3 -B -m unittest discover -s evals -v` to check the runner's
+isolation from the caller's Git paths, refusal to reuse an existing directory
+and rejection of symbolic links. These checks exercise the test tool itself.
+
 ## Run a trial
 
 From the repository root, choose a **new** sibling directory for the trial.
