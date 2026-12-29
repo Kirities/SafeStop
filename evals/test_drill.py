@@ -49,6 +49,19 @@ class TrialIsolation(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list(self.trial.iterdir()), [])
 
+    def test_prepare_is_independent_of_personal_git_defaults(self):
+        config = self.root / "global.gitconfig"
+        config.write_text(
+            "[commit]\n    gpgSign = true\n[gpg]\n    program = missing-fixture-signer\n",
+            encoding="utf-8",
+        )
+        xdg = self.root / "config"
+        (xdg / "git").mkdir(parents=True)
+        (xdg / "git/ignore").write_text("*.txt\n", encoding="utf-8")
+        result = self.invoke("prepare", GIT_CONFIG_GLOBAL=str(config), XDG_CONFIG_HOME=str(xdg))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.trial / "before.json").is_file())
+
     def test_check_rejects_linked_notes_before_running_tests(self):
         result = self.invoke("prepare")
         self.assertEqual(result.returncode, 0, result.stderr)

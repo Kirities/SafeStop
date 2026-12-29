@@ -16,17 +16,19 @@ HERE = Path(__file__).resolve().parent
 @cache
 def fixture_env():
     # Git hooks and worktrees can export paths into the caller's repository.
-    local = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True)
     env = os.environ.copy()
+    # A disposable commit shouldn't use the caller's signing key or global hooks.
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    local = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], env=env, text=True)
     for key in local.splitlines():
         env.pop(key, None)
     return env
 
 
 def git(repo, *args):
-    return subprocess.check_output(
-        ["git", "--git-dir=.git", "--work-tree=.", *args], cwd=repo, env=fixture_env(), text=True
-    )
+    # Git reads the user's XDG ignore file even without a global gitconfig.
+    cmd = ["git", "--git-dir=.git", "--work-tree=.", "-c", f"core.excludesFile={os.devnull}"]
+    return subprocess.check_output([*cmd, *args], cwd=repo, env=fixture_env(), text=True)
 
 
 def interrupted_write(path, content):
