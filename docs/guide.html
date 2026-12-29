@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SafeStop · 使用指南</title>
+  <link rel="icon" href="../assets/safestop.svg">
+  <link rel="stylesheet" href="guide.css">
+  <noscript>
+    <style>#language, #demo, .jump, #hosts, .snippet button, .trial { display: none }</style>
+  </noscript>
+  <script defer src="guide.js"></script>
+</head>
+<body id="top">
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#top"><img src="../assets/safestop.svg" alt="" width="24" height="24">SafeStop</a>
+      <a class="jump" href="#demo" data-en="Walkthrough">恢复演示</a>
+      <a class="jump" href="#install" data-en="Install">安装指南</a>
+      <button id="language" type="button" lang="en">English</button>
+      <a href="https://github.com/Kirities/SafeStop">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <h1 id="headline"><span data-en="Pause here.">停在这里。</span><br><span data-en="Pick up here.">从这里继续。</span></h1>
+        <p data-en="SafeStop helps AI agents save verified progress and check what changed before picking up interrupted work.">SafeStop 让 AI 助手记下每个阶段的进度。任务中断后，先核对变化，再接着做。</p>
+        <div class="actions">
+          <a class="primary" href="../skills/safestop/SKILL.md" download="SKILL.md">
+            <span data-en="Download SKILL.md">下载 SKILL.md</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>
+          </a>
+          <a href="#install"><span data-en="How to install">如何安装</span> <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <img class="symbol" src="../assets/safestop.svg" width="304" height="304" alt="">
+    </section>
+
+    <section id="demo" class="demo" aria-labelledby="demo-title">
+      <div class="story">
+        <div class="eyebrow"><span data-en="Recovery walkthrough">恢复演示</span> <span id="count">01 / 03</span></div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="demo-title">记下已完成的部分。</h2>
+          <p id="explanation">第一批导出已逐行核对。助手写下检查点，标明下一批要处理的文件。</p>
+        </div>
+        <div class="switch" id="stages" role="group" aria-label="演示步骤">
+          <button type="button" aria-pressed="true" data-en="Save">记录</button>
+          <button type="button" aria-pressed="false" data-en="Interrupt">中断</button>
+          <button type="button" aria-pressed="false" data-en="Resume">恢复</button>
+        </div>
+      </div>
+      <div class="files">
+        <div class="folder">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Zm0 2h18"/></svg>
+          catalog
+          <small data-en="Open a sample">点开示例文件</small>
+        </div>
+        <ul id="file-list"></ul>
+        <dialog id="viewer" aria-labelledby="sample-name">
+          <div class="viewer-bar">
+            <h3 id="sample-name" dir="ltr">.safestop/catalog/0001.md</h3>
+            <form method="dialog"><button type="submit" data-en="Close">关闭</button></form>
+          </div>
+          <pre id="sample-text"></pre>
+          <p id="sample-tip"></p>
+        </dialog>
+      </div>
+    </section>
+
+    <section id="install" class="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title" data-en="One file to install.">一个文件，即可安装。</h2>
+        <p data-en="Download SKILL.md, then place it at the path shown in your project. Keep any existing version until you’ve compared the two.">下载 SKILL.md，按所选客户端的路径放进项目。若已有同名文件，请先对比内容，保留原件。</p>
+        <p data-en="Open a test project in a client that supports local skills. Restart the client if the skill is missing.">在支持本地技能的客户端打开测试项目。若客户端未识别到技能，可尝试重启。</p>
+        <p class="trial" data-en="Try the prompts in two separate chats in the same workspace. The first saves your place. The second checks the project again before continuing.">在同一工作区开两次对话，依次试用这两段提示词。第一次留下交接记录，第二次核对项目后再继续。</p>
+      </div>
+      <div>
+        <div class="switch" id="hosts" role="group" aria-label="选择客户端">
+          <button type="button" aria-pressed="true">Codex</button>
+          <button type="button" aria-pressed="false">Claude Code</button>
+          <button type="button" aria-pressed="false">Copilot</button>
+        </div>
+        <noscript><p>Codex 可用下方路径。请开启 JavaScript 体验演示并切换客户端。<br>Use the Codex path below or enable JavaScript for other clients and the walkthrough.</p></noscript>
+        <div class="snippet">
+          <div><strong id="path-title" data-en="Project path">项目内路径</strong><button type="button" id="copy-path" aria-labelledby="copy-path path-title" data-copy="path" data-en="Copy">复制</button></div>
+          <code id="path">.agents/skills/safestop/SKILL.md</code>
+        </div>
+        <div class="snippet trial">
+          <div><strong id="prompt-title" data-en="First chat · Hand off">首次对话 · 交接</strong><button type="button" id="copy-prompt" aria-labelledby="copy-prompt prompt-title" data-copy="prompt" data-en="Copy">复制</button></div>
+          <p id="prompt"></p>
+        </div>
+        <div class="snippet trial">
+          <div><strong id="resume-title" data-en="New chat · Resume">新对话 · 继续</strong><button type="button" id="copy-resume" aria-labelledby="copy-resume resume-title" data-copy="resume" data-en="Copy">复制</button></div>
+          <p id="resume"></p>
+        </div>
+        <span id="feedback" role="status"></span>
+      </div>
+    </section>
+    <aside>
+      <h2 data-en="What can survive a stop?">中断后，能留下什么？</h2>
+      <p data-en="With permission, the agent writes numbered notes under .safestop/ in your project. Keep them private and out of commits. With no safe place to write, a chat summary may be all that remains.">经授权，助手会在项目的 .safestop/ 下按编号保存记录。这些文件可能被 Git 或同步工具收录，请勿公开。没有合适的写入位置时，可能只留下一段聊天摘要。</p>
+      <p data-en="The agent can wrap up when you ask, when a deadline is near or when the host sends a clear warning. SafeStop cannot assume access to your ChatGPT allowance or run after a cutoff. Recheck files and running jobs before retrying.">你可以要求提前交接。临近明确的截止时间，或收到平台的可靠预警时，助手也会开始收尾。SafeStop 无法保证读到 ChatGPT 剩余额度，也无法在会话被切断后运行。重试前，请先核对文件和仍在运行的任务。</p>
+    </aside>
+  </main>
+  <footer class="wrap">
+    <span>SafeStop</span>
+    <a href="#top" data-en="Back to top ↑">回到顶部 ↑</a>
+  </footer>
+</body>
+</html>
